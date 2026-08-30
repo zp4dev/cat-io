@@ -101,13 +101,24 @@ The program follows this general flow:
 #### File Reading Loop
 
 ```c
-ssize_t bytes_read;
-char buffer[BUFFER_SIZE];
-int fd = open(filename, O_RDONLY);
-
-while ((bytes_read = read(fd, buffer, BUFFER_SIZE)) > 0) {
-    write(STDOUT_FILENO, buffer, bytes_read);
-}
+while(i < argc) {
+        int fd = open(argv[i],O_RDONLY);
+        char *buffer = malloc(1024);
+        int n;
+        if (!error_handle(fd,buffer)) {
+            while ( (n = read(fd,buffer,1024)) ) {
+                write(1,buffer,n);
+            }
+        }
+        else {
+            write(1,"Sorry,we can't open this file\n",30);
+            close(fd);
+            
+        }
+        i++;
+        close(fd);
+        free(buffer);
+    }
 ```
 
 ### Buffer Management
@@ -153,27 +164,7 @@ File descriptors are small integers that represent open files:
 - **`read()` and `write()`**: Return the number of bytes read/written, or -1 on error
 - **`open()` and `close()`**: Return file descriptor or -1 on error
 
-## Comparison with Standard Library
 
-### Using Standard C Library (fopen/fread)
-
-```c
-FILE *f = fopen(filename, "r");
-char buffer[BUFFER_SIZE];
-size_t n = fread(buffer, 1, BUFFER_SIZE, f);
-fwrite(buffer, 1, n, stdout);
-fclose(f);
-```
-
-### Using Unix I/O (cat-io approach)
-
-```c
-int fd = open(filename, O_RDONLY);
-char buffer[BUFFER_SIZE];
-ssize_t n = read(fd, buffer, BUFFER_SIZE);
-write(STDOUT_FILENO, buffer, n);
-close(fd);
-```
 
 ### Benefits of Unix I/O
 
@@ -230,16 +221,6 @@ Each `read()` and `write()` system call has overhead. Larger buffers reduce the 
 - Does not support binary-to-text conversion flags
 - No buffering optimization based on file types
 - Limited error messages compared to GNU cat
-
-## Future Enhancements
-
-Potential improvements include:
-
-- Support for command-line options (`-n`, `-b`, `-v`, etc.)
-- Handling of empty files and special files
-- Number numbering functionality
-- Show non-printing characters feature
-- Squeeze multiple blank lines option
 
 ## Learning Resources
 
