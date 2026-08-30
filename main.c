@@ -6,7 +6,7 @@ bool error_handle(int fd,char *buffer) {
     return (fd != 3 || buffer == NULL);
 }
 int main (int argc,char *argv[]) {
-    if(argc < 3) {
+    if(argc < 2) {
         write(1,"Usage: <file 1> <file 2> ...\n",27);
         return 1;
     }
