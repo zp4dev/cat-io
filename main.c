@@ -10,6 +10,8 @@ int main (int argc,char *argv[]) {
     char *buffer = malloc(atoi(argv[2]));
     if(buffer == NULL || fd != 3){
         write(1,"Something went wrong!\n",22);
+        free(buffer);
+        close(fd);
         return 1;
     }
     ssize_t n = read(fd, buffer,atoi(argv[2]));
